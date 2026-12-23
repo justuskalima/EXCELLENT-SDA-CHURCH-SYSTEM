@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b50">
+
+  <title>EXCELLENT SDA CHURCH SYSTEM</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="app.js"></script>
+</head>
+
+<body>
+
+  <header id="mainHeader">
+    <div class="brand">
+      <h2>EXCELLENT SDA CHURCH</h2>
+      <p id="systemSubtitle">Church Management System</p>
+    </div>
+
+    <div class="header-actions">
+      <select id="languageSelect" aria-label="Choose language">
+        <option value="sw">Kiswahili</option>
+        <option value="en">English</option>
+      </select>
+
+      <button id="menuButton" type="button">☰</button>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- PUBLIC HOME -->
+    <section id="homePage" class="page">
+      <div class="welcome-section">
+        <h1 id="welcomeHeading">Karibu Excellent SDA Church</h1>
+        <p id="welcomeDescription">
+          Mfumo wa usimamizi na mawasiliano ya kanisa.
+        </p>
+
+        <div class="welcome-actions">
+          <button id="showLogin" type="button">LOGIN</button>
+          <button id="showRegister" type="button">JISAJILI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="loginPage" class="page hidden">
+      <div class="auth-card">
+        <h2 id="loginTitle">Ingia kwenye akaunti</h2>
+
+        <form id="loginForm">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" required>
+
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" required>
+
+          <button type="submit" id="loginSubmit">LOGIN</button>
+        </form>
+
+        <button id="forgotPassword" type="button">
+          Umesahau password?
+        </button>
+
+        <button id="backHomeFromLogin" type="button">
+          Rudi mwanzo
+        </button>
+
+        <p id="loginMessage" role="status"></p>
+      </div>
+    </section>
+
+    <!-- REGISTRATION -->
+    <section id="registerPage" class="page hidden">
+      <div class="auth-card">
+        <h2 id="registerTitle">Jisajili</h2>
+
+        <form id="registerForm">
+
+          <label for="fullName">Jina kamili</label>
+          <input id="fullName" type="text" required>
+
+          <label for="phone">Namba ya simu</label>
+          <input id="phone" type="tel" required>
+
+          <label for="registerEmail">Email</label>
+          <input id="registerEmail" type="email" required>
+
+          <label for="registerPassword">Password</label>
+          <input id="registerPassword" type="password" required minlength="8">
+
+          <label for="requestedRole">Nafasi unayoomba</label>
+          <select id="requestedRole" required>
+            <option value="member">Muumini</option>
+            <option value="elder">Mzee wa Kanisa</option>
+            <option value="deacon">Shemasi</option>
+          </select>
+
+          <button type="submit" id="registerSubmit">
+            TUMA USAJILI
+          </button>
+        </form>
+
+        <button id="backHomeFromRegister" type="button">
+          Rudi mwanzo
+        </button>
+
+        <p id="registerMessage" role="status"></p>
+      </div>
+    </section>
+
+    <!-- USER DASHBOARD -->
+    <section id="dashboardPage" class="page hidden">
+
+      <div class="dashboard-heading">
+        <div>
+          <h2 id="userWelcome">Karibu</h2>
+          <p id="userRole"></p>
+        </div>
+
+        <button id="logoutButton" type="button">LOGOUT</button>
+      </div>
+
+      <nav id="dashboardNavigation">
+        <!-- Navigation tabs will be loaded by JavaScript -->
+      </nav>
+
+      <div id="dashboardContent">
+        <!-- Portal content will be loaded here -->
+      </div>
+
+    </section>
+
+    <!-- ACCOUNT SETTINGS -->
+    <section id="accountPage" class="page hidden">
+      <h2 id="accountTitle">Mipangilio ya Akaunti</h2>
+
+      <div id="profileSettings"></div>
+      <div id="passwordSettings"></div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="notificationsPage" class="page hidden">
+      <h2 id="notificationsTitle">Taarifa</h2>
+      <div id="notificationsList"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>EXCELLENT SDA CHURCH</p>
+    <p>Church Management System</p>
+  </footer>
+
+</body>
+</html>

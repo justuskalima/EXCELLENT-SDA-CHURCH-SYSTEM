@@ -4,22 +4,16 @@
    SUPABASE CONFIGURATION
    ===================================== */
 
-// Weka Project URL ya Supabase yako
-const SUPABASE_URL = "https://vdshmttfvyegkpmsjyac.supabase.co";
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
 
-// Weka Publishable Key au anon key ya Supabase
-const SUPABASE_KEY = "sb_publishable__ESiJgUTcVyLWLbX3v8tPA_oOOOzmnv";
+const SUPABASE_URL =
+  "https://vdshmttfvyegkpmsjyac.supabase.co";
 
-// Hakikisha Supabase library imepakuliwa
-if (!window.supabase) {
-  throw new Error("Supabase library haijapatikana.");
-}
+const SUPABASE_KEY =
+  "sb_publishable__ESiJgUTcVyLWLbX3v8tPA_oOOOzmnv";
 
-// Unganisha na Supabase
-const supabaseClient = window.supabase.createClient(
+export const supabaseClient = createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
-// Ruhusu modules nyingine kutumia connection hii
-export { supabaseClient };

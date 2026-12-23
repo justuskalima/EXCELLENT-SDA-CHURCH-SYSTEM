@@ -5,7 +5,7 @@
    ===================================== */
 
 // Weka Project URL ya Supabase yako
-const SUPABASE_URL = "https://vdshmttfvyegkpmsjyac.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://vdshmttfvyegkpmsjyac.supabase.co";
 
 // Weka Publishable Key au anon key ya Supabase
 const SUPABASE_KEY = "sb_publishable__ESiJgUTcVyLWLbX3v8tPA_oOOOzmnv";

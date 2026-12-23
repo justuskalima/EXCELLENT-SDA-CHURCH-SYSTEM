@@ -1,16 +1,22 @@
 
 /* =====================================
    EXCELLENT SDA CHURCH SYSTEM
-   Main Application File
+   MAIN APPLICATION
    ===================================== */
+
+import { loginUser, logoutUser, resetUserPassword } from "./auth/login.js";
+import { registerUser } from "./auth/register.js";
+import { supabaseClient } from "./config/supabase.js";
 
 const App = {
   currentLanguage: localStorage.getItem("church_language") || "sw",
+  currentUser: null,
+  profile: null,
 
   pages: [
     "homePage",
-    "loginForm",
-    "registerForm",
+    "loginPage",
+    "registerPage",
     "dashboardPage",
     "accountPage",
     "notificationsPage"
@@ -18,15 +24,117 @@ const App = {
 
   showPage(pageId) {
     this.pages.forEach(id => {
-      const page = document.getElementById(id);
-      if (page) page.classList.add("hidden");
+      document.getElementById(id)?.classList.add("hidden");
     });
 
-    const selectedPage = document.getElementById(pageId);
+    document.getElementById(pageId)?.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
 
-    if (selectedPage) {
-      selectedPage.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  message(id, text, success = false) {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    element.textContent = text;
+    element.style.color = success ? "green" : "red";
+  },
+
+  async loadProfile(user) {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", user.id)
+      .single();
+
+    if (error) throw error;
+
+    this.currentUser = user;
+    this.profile = data;
+
+    const welcome = document.getElementById("userWelcome");
+    const role = document.getElementById("userRole");
+
+    if (welcome) welcome.textContent = `Karibu ${data.full_name || user.email}`;
+    if (role) role.textContent = data.role;
+
+    this.showPage("dashboardPage");
+  },
+
+  async login(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    this.message("loginMessage", "Inaingia...");
+
+    try {
+      const result = await loginUser(email, password);
+      await this.loadProfile(result.user);
+      this.message("loginMessage", "", true);
+    } catch (error) {
+      this.message("loginMessage", error.message);
+    }
+  },
+
+  async register(event) {
+    event.preventDefault();
+
+    const details = {
+      fullName: document.getElementById("fullName").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      email: document.getElementById("registerEmail").value.trim(),
+      password: document.getElementById("registerPassword").value,
+      requestedRole: document.getElementById("requestedRole").value
+    };
+
+    this.message("registerMessage", "Inatuma usajili...");
+
+    try {
+      const result = await registerUser(details);
+
+      if (result.session && result.user) {
+        this.currentUser = result.user;
+        this.message(
+          "registerMessage",
+          "Usajili umepokelewa. Akaunti yako inasubiri uthibitisho.",
+          true
+        );
+      } else {
+        this.message(
+          "registerMessage",
+          "Usajili umepokelewa. Angalia email yako kuthibitisha akaunti.",
+          true
+        );
+      }
+    } catch (error) {
+      this.message("registerMessage", error.message);
+    }
+  },
+
+  async forgotPassword() {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    try {
+      await resetUserPassword(email);
+      this.message(
+        "loginMessage",
+        "Maelekezo ya kubadilisha password yametumwa kwenye email yako.",
+        true
+      );
+    } catch (error) {
+      this.message("loginMessage", error.message);
+    }
+  },
+
+  async logout() {
+    try {
+      await logoutUser();
+      this.currentUser = null;
+      this.profile = null;
+      this.showPage("homePage");
+    } catch (error) {
+      alert(error.message);
     }
   },
 
@@ -37,99 +145,86 @@ const App = {
   },
 
   updateLanguage() {
-    const translations = {
+    const words = {
       sw: {
         welcome: "Karibu EXCELLENT SDA CHURCH",
         subtitle: "Mfumo wa Usimamizi wa Kanisa",
-        login: "Ingia",
-        register: "Jisajili",
-        dashboard: "Dashibodi",
-        logout: "Toka",
-        account: "Akaunti yangu",
-        notifications: "Taarifa",
-        home: "Mwanzo"
+        login: "INGIA",
+        register: "JISAJILI"
       },
-
       en: {
         welcome: "Welcome to EXCELLENT SDA CHURCH",
         subtitle: "Church Management System",
-        login: "Login",
-        register: "Register",
-        dashboard: "Dashboard",
-        logout: "Logout",
-        account: "My Account",
-        notifications: "Notifications",
-        home: "Home"
+        login: "LOGIN",
+        register: "REGISTER"
       }
     };
 
-    const words = translations[this.currentLanguage] || translations.sw;
+    const t = words[this.currentLanguage] || words.sw;
 
-    const welcome = document.querySelector(".welcome-section h2");
-    if (welcome) welcome.textContent = words.welcome;
+    document.getElementById("welcomeHeading").textContent = t.welcome;
+    document.getElementById("welcomeDescription").textContent = t.subtitle;
+    document.getElementById("showLogin").textContent = t.login;
+    document.getElementById("showRegister").textContent = t.register;
 
-    const subtitle = document.querySelector(".welcome-section p");
-    if (subtitle) subtitle.textContent = words.subtitle;
-
-    const loginButton = document.querySelector("#homePage button");
-    if (loginButton) loginButton.textContent = words.login;
-
-    const languageSelect = document.getElementById("languageSelect");
-    if (languageSelect) languageSelect.value = this.currentLanguage;
+    document.getElementById("languageSelect").value = this.currentLanguage;
   },
 
-  init() {
-    this.showPage("homePage");
+  async init() {
+    document.getElementById("showLogin").onclick =
+      () => this.showPage("loginPage");
 
-    const languageSelect = document.getElementById("languageSelect");
+    document.getElementById("showRegister").onclick =
+      () => this.showPage("registerPage");
 
-    if (languageSelect) {
-      languageSelect.value = this.currentLanguage;
+    document.getElementById("backHomeFromLogin").onclick =
+      () => this.showPage("homePage");
 
-      languageSelect.addEventListener("change", event => {
-        this.setLanguage(event.target.value);
-      });
-    }
+    document.getElementById("backHomeFromRegister").onclick =
+      () => this.showPage("homePage");
+
+    document.getElementById("loginForm").addEventListener(
+      "submit",
+      event => this.login(event)
+    );
+
+    document.getElementById("registerForm").addEventListener(
+      "submit",
+      event => this.register(event)
+    );
+
+    document.getElementById("forgotPassword").onclick =
+      () => this.forgotPassword();
+
+    document.getElementById("logoutButton").onclick =
+      () => this.logout();
+
+    document.getElementById("languageSelect").onchange =
+      event => this.setLanguage(event.target.value);
 
     this.updateLanguage();
+
+    const { data } = await supabaseClient.auth.getSession();
+
+    if (data.session) {
+      try {
+        await this.loadProfile(data.session.user);
+      } catch (error) {
+        console.error("Profile loading error:", error);
+        this.showPage("homePage");
+      }
+    } else {
+      this.showPage("homePage");
+    }
 
     console.log("EXCELLENT SDA CHURCH SYSTEM initialized.");
   }
 };
 
-/* =====================================
-   PAGE NAVIGATION
-   ===================================== */
-
 document.addEventListener("DOMContentLoaded", () => {
-  App.init();
-
-  const loginButton = document.getElementById("loginButton");
-  const registerButton = document.getElementById("registerButton");
-
-  if (loginButton) {
-    loginButton.addEventListener("click", () => {
-      App.showPage("loginForm");
-    });
-  }
-
-  if (registerButton) {
-    registerButton.addEventListener("click", () => {
-      App.showPage("registerForm");
-    });
-  }
-
-  const backHome = document.getElementById("backHomeFromLogin");
-
-  if (backHome) {
-    backHome.addEventListener("click", () => {
-      App.showPage("homePage");
-    });
-  }
+  App.init().catch(error => {
+    console.error("Application error:", error);
+  });
 });
-
-/* =====================================
-   GLOBAL APP ACCESS
-   ===================================== */
 
 window.ChurchApp = App;

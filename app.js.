@@ -1,9 +1,4 @@
 
-/* =====================================
-   EXCELLENT SDA CHURCH SYSTEM
-   MAIN APPLICATION
-   ===================================== */
-
 import { loginUser, logoutUser, resetUserPassword } from "./auth/login.js";
 import { registerUser } from "./auth/register.js";
 import { supabaseClient } from "./config/supabase.js";
@@ -51,13 +46,13 @@ const App = {
     this.currentUser = user;
     this.profile = data;
 
-    const welcome = document.getElementById("userWelcome");
-    const role = document.getElementById("userRole");
+    document.getElementById("userWelcome").textContent =
+      `Karibu ${data.full_name || user.email}`;
 
-    if (welcome) welcome.textContent = `Karibu ${data.full_name || user.email}`;
-    if (role) role.textContent = data.role;
+    document.getElementById("userRole").textContent = data.role || "";
 
     this.showPage("dashboardPage");
+    this.renderMenu();
   },
 
   async login(event) {
@@ -95,18 +90,13 @@ const App = {
 
       if (result.session && result.user) {
         this.currentUser = result.user;
-        this.message(
-          "registerMessage",
-          "Usajili umepokelewa. Akaunti yako inasubiri uthibitisho.",
-          true
-        );
-      } else {
-        this.message(
-          "registerMessage",
-          "Usajili umepokelewa. Angalia email yako kuthibitisha akaunti.",
-          true
-        );
       }
+
+      this.message(
+        "registerMessage",
+        "Usajili umepokelewa. Akaunti yako inasubiri uthibitisho.",
+        true
+      );
     } catch (error) {
       this.message("registerMessage", error.message);
     }
@@ -148,26 +138,80 @@ const App = {
     const words = {
       sw: {
         welcome: "Karibu EXCELLENT SDA CHURCH",
+        description: "Mfumo wa usimamizi na mawasiliano ya kanisa.",
         subtitle: "Mfumo wa Usimamizi wa Kanisa",
         login: "INGIA",
-        register: "JISAJILI"
+        register: "JISAJILI",
+        loginTitle: "Ingia kwenye akaunti",
+        registerTitle: "Jisajili",
+        logout: "TOKA",
+        account: "Mipangilio ya Akaunti",
+        notifications: "Taarifa",
+        home: "Mwanzo"
       },
       en: {
         welcome: "Welcome to EXCELLENT SDA CHURCH",
+        description: "Church management and communication system.",
         subtitle: "Church Management System",
         login: "LOGIN",
-        register: "REGISTER"
+        register: "REGISTER",
+        loginTitle: "Sign in to your account",
+        registerTitle: "Register",
+        logout: "LOGOUT",
+        account: "Account Settings",
+        notifications: "Notifications",
+        home: "Home"
       }
     };
 
     const t = words[this.currentLanguage] || words.sw;
 
-    document.getElementById("welcomeHeading").textContent = t.welcome;
-    document.getElementById("welcomeDescription").textContent = t.subtitle;
-    document.getElementById("showLogin").textContent = t.login;
-    document.getElementById("showRegister").textContent = t.register;
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
 
-    document.getElementById("languageSelect").value = this.currentLanguage;
+    setText("welcomeHeading", t.welcome);
+    setText("welcomeDescription", t.description);
+    setText("systemSubtitle", t.subtitle);
+    setText("showLogin", t.login);
+    setText("showRegister", t.register);
+    setText("loginTitle", t.loginTitle);
+    setText("registerTitle", t.registerTitle);
+    setText("logoutButton", t.logout);
+    setText("accountTitle", t.account);
+    setText("notificationsTitle", t.notifications);
+
+    const selector = document.getElementById("languageSelect");
+    if (selector) selector.value = this.currentLanguage;
+  },
+
+  renderMenu() {
+    const menu = document.getElementById("dashboardNavigation");
+    if (!menu) return;
+
+    const t = this.currentLanguage === "en"
+      ? ["Home", "Account", "Notifications"]
+      : ["Mwanzo", "Akaunti", "Taarifa"];
+
+    menu.innerHTML = `
+      <button type="button" data-page="dashboardPage">${t[0]}</button>
+      <button type="button" data-page="accountPage">${t[1]}</button>
+      <button type="button" data-page="notificationsPage">${t[2]}</button>
+    `;
+
+    menu.querySelectorAll("[data-page]").forEach(button => {
+      button.addEventListener("click", () => {
+        this.showPage(button.dataset.page);
+      });
+    });
+  },
+
+  toggleMenu() {
+    const menu = document.getElementById("dashboardNavigation");
+    if (!menu) return;
+
+    menu.classList.toggle("hidden");
   },
 
   async init() {
@@ -202,9 +246,13 @@ const App = {
     document.getElementById("languageSelect").onchange =
       event => this.setLanguage(event.target.value);
 
+    document.getElementById("menuButton").onclick =
+      () => this.toggleMenu();
+
     this.updateLanguage();
 
-    const { data } = await supabaseClient.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
 
     if (data.session) {
       try {
@@ -224,6 +272,7 @@ const App = {
 document.addEventListener("DOMContentLoaded", () => {
   App.init().catch(error => {
     console.error("Application error:", error);
+    alert("Mfumo umepata hitilafu. Tafadhali jaribu tena.");
   });
 });
 

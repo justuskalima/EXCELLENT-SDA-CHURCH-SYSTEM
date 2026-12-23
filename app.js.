@@ -1,0 +1,135 @@
+
+/* =====================================
+   EXCELLENT SDA CHURCH SYSTEM
+   Main Application File
+   ===================================== */
+
+const App = {
+  currentLanguage: localStorage.getItem("church_language") || "sw",
+
+  pages: [
+    "homePage",
+    "loginForm",
+    "registerForm",
+    "dashboardPage",
+    "accountPage",
+    "notificationsPage"
+  ],
+
+  showPage(pageId) {
+    this.pages.forEach(id => {
+      const page = document.getElementById(id);
+      if (page) page.classList.add("hidden");
+    });
+
+    const selectedPage = document.getElementById(pageId);
+
+    if (selectedPage) {
+      selectedPage.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  },
+
+  setLanguage(language) {
+    this.currentLanguage = language;
+    localStorage.setItem("church_language", language);
+    this.updateLanguage();
+  },
+
+  updateLanguage() {
+    const translations = {
+      sw: {
+        welcome: "Karibu EXCELLENT SDA CHURCH",
+        subtitle: "Mfumo wa Usimamizi wa Kanisa",
+        login: "Ingia",
+        register: "Jisajili",
+        dashboard: "Dashibodi",
+        logout: "Toka",
+        account: "Akaunti yangu",
+        notifications: "Taarifa",
+        home: "Mwanzo"
+      },
+
+      en: {
+        welcome: "Welcome to EXCELLENT SDA CHURCH",
+        subtitle: "Church Management System",
+        login: "Login",
+        register: "Register",
+        dashboard: "Dashboard",
+        logout: "Logout",
+        account: "My Account",
+        notifications: "Notifications",
+        home: "Home"
+      }
+    };
+
+    const words = translations[this.currentLanguage] || translations.sw;
+
+    const welcome = document.querySelector(".welcome-section h2");
+    if (welcome) welcome.textContent = words.welcome;
+
+    const subtitle = document.querySelector(".welcome-section p");
+    if (subtitle) subtitle.textContent = words.subtitle;
+
+    const loginButton = document.querySelector("#homePage button");
+    if (loginButton) loginButton.textContent = words.login;
+
+    const languageSelect = document.getElementById("languageSelect");
+    if (languageSelect) languageSelect.value = this.currentLanguage;
+  },
+
+  init() {
+    this.showPage("homePage");
+
+    const languageSelect = document.getElementById("languageSelect");
+
+    if (languageSelect) {
+      languageSelect.value = this.currentLanguage;
+
+      languageSelect.addEventListener("change", event => {
+        this.setLanguage(event.target.value);
+      });
+    }
+
+    this.updateLanguage();
+
+    console.log("EXCELLENT SDA CHURCH SYSTEM initialized.");
+  }
+};
+
+/* =====================================
+   PAGE NAVIGATION
+   ===================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+  App.init();
+
+  const loginButton = document.getElementById("loginButton");
+  const registerButton = document.getElementById("registerButton");
+
+  if (loginButton) {
+    loginButton.addEventListener("click", () => {
+      App.showPage("loginForm");
+    });
+  }
+
+  if (registerButton) {
+    registerButton.addEventListener("click", () => {
+      App.showPage("registerForm");
+    });
+  }
+
+  const backHome = document.getElementById("backHomeFromLogin");
+
+  if (backHome) {
+    backHome.addEventListener("click", () => {
+      App.showPage("homePage");
+    });
+  }
+});
+
+/* =====================================
+   GLOBAL APP ACCESS
+   ===================================== */
+
+window.ChurchApp = App;

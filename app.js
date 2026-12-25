@@ -2,6 +2,7 @@
 import { loginUser, logoutUser, resetUserPassword } from "./auth/login.js";
 import { registerUser } from "./auth/register.js";
 import { supabaseClient } from "./config/supabase.js";
+import { getSystemOverview } from "./portals/admin.js";
 
 const App = {
   currentLanguage: localStorage.getItem("church_language") || "sw",
@@ -53,6 +54,24 @@ const App = {
 
     this.showPage("dashboardPage");
     this.renderMenu();
+if (this.profile.role === "admin") {
+  try {
+    const overview = await getSystemOverview();
+    const content = document.getElementById("dashboardContent");
+
+    content.innerHTML = `
+      <h2>ADMIN DASHBOARD</h2>
+
+      <div class="admin-stats">
+        <p>Jumla ya waumini: ${overview.totalMembers}</p>
+        <p>Usajili unaosubiri: ${overview.pending}</p>
+        <p>Waumini active: ${overview.active}</p>
+      </div>
+    `;
+  } catch (error) {
+    console.error("Admin dashboard error:", error);
+  }
+}
   },
 
   async login(event) {
